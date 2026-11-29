@@ -269,6 +269,23 @@ for (const theme of THEMES) {
                     }
                 });
             }
+
+            test('should ignore messages with an unknown type', async ({page}) => {
+                await setMessagesCookie(page, JSON.stringify([
+                    {type: 'fixed inset-0', text: 'Invalid type'},
+                    'not an object',
+                ]));
+
+                const messages = await page.evaluate(() => {
+                    Alpine.store('Message').addMessage('bogus', 'Invalid type');
+                    return JSON.parse(JSON.stringify(Alpine.store('Message').getMessages()));
+                });
+                expect(messages).toEqual([]);
+
+                if (!isHyva(theme)) {
+                    expect(await page.evaluate(() => MageCookies.get('mage-messages'))).toBeUndefined();
+                }
+            });
         });
 
         test.describe('with automatic removal', () => {

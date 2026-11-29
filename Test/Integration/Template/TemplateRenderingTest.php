@@ -2,6 +2,7 @@
 
 namespace Loki\Base\Test\Integration\Template;
 
+use Loki\Base\Block\ExceptionMessage;
 use Loki\Base\Config\Config;
 use Loki\Base\Test\Integration\Traits\LayoutLoader;
 use Loki\Base\ViewModel\CookieConfig;
@@ -10,10 +11,13 @@ use Loki\Base\ViewModel\LocaleCode;
 use Loki\Base\ViewModel\ModuleConfig;
 use Loki\Base\ViewModel\SectionConfig;
 use Magento\Framework\App\ObjectManager;
+use Magento\Framework\App\State as AppState;
 use Magento\Framework\Data\Form\FormKey;
 use Magento\Framework\Escaper;
 use Magento\Framework\Session\Config as SessionConfig;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\View\Element\Template\Context as TemplateContext;
+use Magento\Framework\View\LayoutInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,13 +35,53 @@ class TemplateRenderingTest extends TestCase
             'locale_code' => $this->get(LocaleCode::class),
         ]);
 
-        $formKey = $this->get(FormKey::class)->getFormKey();
-        $this->assertNotEmpty($formKey);
-        $this->assertStringContainsString("var LOKI_FORM_KEY = '" . $formKey . "';", $html);
-        $this->assertStringContainsString("var LOKI_LOCALE = 'en-US';", $html);
+        $escaper = $this->get(Escaper::class);
+        $this->assertStringContainsString('var LOKI_FORM_KEY = ', $html);
+        $this->assertStringContainsString("var LOKI_LOCALE = '" . $escaper->escapeJs('en-US') . "';", $html);
         $this->assertStringContainsString('var BASE_URL = ', $html);
         $this->assertStringContainsString('var LOKI_THEME_URL = ', $html);
         $this->assertStringContainsString('< 767;', $html);
+    }
+
+    public function testVariablesTemplateDoesNotExposeFormKeyOnCacheablePage(): void
+    {
+        $html = $this->renderTemplate('Loki_Base::script/variables.phtml', [
+            'form_key_value' => $this->get(FormKeyValue::class),
+            'locale_code' => $this->get(LocaleCode::class),
+        ]);
+
+        $formKey = $this->get(FormKey::class)->getFormKey();
+        $this->assertNotEmpty($formKey);
+        $this->assertStringNotContainsString($formKey, $html);
+        $this->assertStringContainsString("let formKey = '';", $html);
+    }
+
+    public function testVariablesTemplateExposesFormKeyOnNonCacheablePage(): void
+    {
+        $layout = ObjectManager::getInstance()->create(LayoutInterface::class, ['cacheable' => false]);
+        $html = $this->renderTemplate('Loki_Base::script/variables.phtml', [
+            'form_key_value' => $this->get(FormKeyValue::class),
+            'locale_code' => $this->get(LocaleCode::class),
+        ], $layout);
+
+        $formKey = $this->get(FormKey::class)->getFormKey();
+        $this->assertStringContainsString("let formKey = '" . $formKey . "';", $html);
+    }
+
+    public function testVariablesTemplateEscapesJsStrings(): void
+    {
+        $localeCode = $this->createMock(LocaleCode::class);
+        $localeCode->method('getCode')->willReturn("en&'</script>\\");
+
+        $html = $this->renderTemplate('Loki_Base::script/variables.phtml', [
+            'form_key_value' => $this->get(FormKeyValue::class),
+            'locale_code' => $localeCode,
+        ]);
+
+        $escaper = $this->get(Escaper::class);
+        $this->assertStringContainsString("var LOKI_LOCALE = '" . $escaper->escapeJs("en&'</script>\\") . "';", $html);
+        $this->assertStringNotContainsString("'</script>", $html);
+        $this->assertStringNotContainsString('&amp;', $html);
     }
 
     #[DataProvider('getMobileWidthData')]
@@ -194,17 +238,49 @@ class TemplateRenderingTest extends TestCase
 
     public function testExceptionTemplate(): void
     {
-        $html = $this->renderTemplate('Loki_Base::message/exception.phtml', [
-            'message' => 'Something <b>bad</b> happened',
-            'file' => '/var/www/Foo.php',
-            'line' => 42,
-            'trace' => ['#0 first()', '#1 <second>()'],
-        ]);
+        $html = $this->renderExceptionTemplate(AppState::MODE_DEVELOPER);
 
         $this->assertStringContainsString('<summary>Something &lt;b&gt;bad&lt;/b&gt; happened</summary>', $html);
         $this->assertStringContainsString('[/var/www/Foo.php line 42]', $html);
         $this->assertStringContainsString('#0 first()', $html);
         $this->assertStringContainsString('#1 &lt;second&gt;()', $html);
+    }
+
+    public function testExceptionTemplateIsEmptyInProductionMode(): void
+    {
+        $this->assertSame('', trim($this->renderExceptionTemplate(AppState::MODE_PRODUCTION)));
+    }
+
+    public function testExceptionTemplateIsEmptyWithRegularBlock(): void
+    {
+        $html = $this->renderTemplate('Loki_Base::message/exception.phtml', [
+            'message' => 'Something bad happened',
+            'file' => '/var/www/Foo.php',
+        ]);
+
+        $this->assertSame('', trim($html));
+    }
+
+    private function renderExceptionTemplate(string $mode): string
+    {
+        $appState = $this->createMock(AppState::class);
+        $appState->method('getMode')->willReturn($mode);
+        $appState->method('getAreaCode')->willReturn('frontend');
+
+        $objectManager = ObjectManager::getInstance();
+        $context = $objectManager->create(TemplateContext::class, ['appState' => $appState]);
+        $block = $objectManager->create(ExceptionMessage::class, ['context' => $context]);
+        $block->setLayout($this->createLayout());
+        $block->setTemplate('Loki_Base::message/exception.phtml');
+        $block->setData([
+            'message' => 'Something <b>bad</b> happened',
+            'file' => '/var/www/Foo.php',
+            'line' => 42,
+            'trace' => ['#0 first()', '#1 <second>()'],
+        ]);
+        $this->assignCssUtils($block);
+
+        return (string)$block->toHtml();
     }
 
     #[DataProvider('getMageOsTemplateData')]
@@ -229,9 +305,9 @@ class TemplateRenderingTest extends TestCase
         ];
     }
 
-    private function renderTemplate(string $template, array $data): string
+    private function renderTemplate(string $template, array $data, ?LayoutInterface $layout = null): string
     {
-        $block = $this->createLayout()->createBlock(Template::class, 'loki.test.' . uniqid(), [
+        $block = ($layout ?? $this->createLayout())->createBlock(Template::class, 'loki.test.' . uniqid(), [
             'data' => array_merge(['template' => $template], $data),
         ]);
         $this->assignCssUtils($block);

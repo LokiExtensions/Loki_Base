@@ -110,7 +110,7 @@ abstract class AbstractRenderer implements ArgumentInterface
             $uniq = preg_replace('/([^a-zA-Z0-9\-]+)/', '-', $data['uniq']);
         } else {
             $blockParts = explode('.', (string)$block->getNameInLayout());
-            $uniq = array_pop($blockParts);
+            $uniq = preg_replace('/([^a-zA-Z0-9\-_]+)/', '-', (string)array_pop($blockParts));
         }
 
         if (false === $this->ancestorBlock instanceof AbstractBlock) {

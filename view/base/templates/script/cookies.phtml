@@ -60,7 +60,15 @@ $cookieConfig = $block->getCookieConfig();
         get(name) {
             return this.getAll()[name];
         },
+        isValidName(name) {
+            return typeof name === 'string' && /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(name);
+        },
         set(name, value, lifetime) {
+            if (!this.isValidName(name)) {
+                console.error('Invalid cookie name', name);
+                return;
+            }
+
             if (typeof value !== 'string') {
                 value = JSON.stringify(value);
             }
@@ -69,6 +77,10 @@ $cookieConfig = $block->getCookieConfig();
             document.cookie = cookieParts.join('; ');
         },
         remove(name) {
+            if (!this.isValidName(name)) {
+                return;
+            }
+
             const expiredCookie = name + '=; max-age=-999999';
             const paths = this.path ? ['; path=' + this.path, ''] : [''];
             const domains = this.domain ? ['; domain=' + this.domain, ''] : [''];

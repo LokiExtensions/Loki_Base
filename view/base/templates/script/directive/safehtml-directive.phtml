@@ -8,33 +8,58 @@ use Magento\Framework\View\Element\Template;
 ?>
 <script>
     document.addEventListener('alpine:init', () => {
+        const allowedAttributesByTag = {
+            STRONG: [],
+            EM: [],
+            BR: [],
+            SPAN: [],
+            P: [],
+            A: ['href', 'title'],
+        }
+
+        const allowedProtocols = ['http:', 'https:', 'mailto:', 'tel:']
+
+        const isSafeUrl = url => {
+            try {
+                return allowedProtocols.includes(new URL(url, window.location.href).protocol)
+            } catch (e) {
+                return false
+            }
+        }
+
+        const sanitize = html => {
+            const template = document.createElement('template')
+            template.innerHTML = html || ''
+
+            template.content.querySelectorAll('*').forEach(node => {
+                if (!Object.prototype.hasOwnProperty.call(allowedAttributesByTag, node.tagName)) {
+                    node.replaceWith(...node.childNodes)
+                    return
+                }
+
+                const allowedAttributes = allowedAttributesByTag[node.tagName]
+                ;[...node.attributes].forEach(attr => {
+                    if (!allowedAttributes.includes(attr.name)) {
+                        node.removeAttribute(attr.name)
+                        return
+                    }
+
+                    if (attr.name === 'href' && !isSafeUrl(attr.value)) {
+                        node.removeAttribute(attr.name)
+                    }
+                })
+            })
+
+            return template.content
+        }
+
         Alpine.directive('safe-html', (el, { expression }, { evaluateLater, effect }) => {
             const evaluate = evaluateLater(expression)
 
             effect(() => {
                 evaluate(html => {
-                    const template = document.createElement('template')
-                    template.innerHTML = html || ''
-
-                    template.content.querySelectorAll('*').forEach(node => {
-                        const allowed = ['STRONG', 'EM', 'BR', 'A', 'SPAN', 'P']
-                        if (!allowed.includes(node.tagName)) {
-                            node.replaceWith(...node.childNodes)
-                            return
-                        }
-
-                        ;[...node.attributes].forEach(attr => {
-                            const value = attr.value.replace(/[\s\u0000-\u001F]/g, '').toLowerCase()
-                            if (
-                                attr.name.startsWith('on') ||
-                                (attr.name === 'href' && /^(javascript|vbscript|data):/.test(value))
-                            ) {
-                                node.removeAttribute(attr.name)
-                            }
-                        })
-                    })
-
-                    el.replaceChildren(template.content.cloneNode(true))
+                    const content = sanitize(html)
+                    Alpine.mutateDom(() => el.replaceChildren(content))
                 })
             });
         });

@@ -39,7 +39,7 @@ class ChildRenderer extends AbstractRenderer
             }
 
             if ($this->isDeveloperMode()) {
-                $html .= '<!-- WARNING: No child found "' . $childName . '" -->';
+                $html .= '<!-- WARNING: No child found "' . str_replace(['--', '>'], '', $childName) . '" -->';
             }
         }
 

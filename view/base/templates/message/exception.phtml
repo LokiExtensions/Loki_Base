@@ -1,23 +1,25 @@
 <?php
 declare(strict_types=1);
 
+use Loki\Base\Block\ExceptionMessage;
 use Loki\CssUtils\Util\CssClass;
 use Magento\Framework\Escaper;
-use Magento\Framework\View\Element\Template;
 
 /** @version 1.3.3 */
-/** @var Template $block */
+/** @var ExceptionMessage $block */
 /** @var Escaper $escaper */
 /** @var CssClass $css */
-/** @var Exception $exception */
 
+if (false === $block instanceof ExceptionMessage || false === $block->isDeveloperMode()) {
+    return;
+}
 ?>
 <details>
     <summary><?= $escaper->escapeHtml($block->getMessage()) ?></summary>
     [<?= $escaper->escapeHtml($block->getFile()) ?> line <?= (int)$block->getLine() ?>]<br/>
-    <code class="<?= $escaper->escapeHtml($css('block mt-4 text-sm', 'trace')) ?>">
-        <?php foreach ($block->getTrace() as $trace): ?>
-            <?= $escaper->escapeHtml($trace) ?><br/>
+    <code class="<?= $escaper->escapeHtmlAttr($css('block mt-4 text-sm', 'trace')) ?>">
+        <?php foreach ((array)$block->getTrace() as $trace): ?>
+            <?= $escaper->escapeHtml((string)$trace) ?><br/>
         <?php endforeach; ?>
     </code>
 </details>

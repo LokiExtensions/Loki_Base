@@ -1,10 +1,27 @@
 <?xml version="1.0"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Loki\Base\Message\Renderer\ExceptionRenderer" type="Magento\Framework\View\Element\Message\Renderer\BlockRenderer">
+        <arguments>
+            <argument name="template" xsi:type="object">Loki\Base\Block\ExceptionMessage</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- An area argument replaces the global one of app/etc/di.xml, so the core renderers need to be repeated -->
+    <type name="Magento\Framework\View\Element\Message\Renderer\RenderersPool">
+        <arguments>
+            <argument name="renderers" xsi:type="array">
+                <item name="escape_renderer" xsi:type="object">Magento\Framework\View\Element\Message\Renderer\EscapeRenderer</item>
+                <item name="block_renderer" xsi:type="object">Magento\Framework\View\Element\Message\Renderer\BlockRenderer</item>
+                <item name="loki_exception_renderer" xsi:type="object">Loki\Base\Message\Renderer\ExceptionRenderer</item>
+            </argument>
+        </arguments>
+    </type>
+
     <type name="Magento\Framework\View\Element\Message\MessageConfigurationsPool">
         <arguments>
             <argument name="configurationsMap" xsi:type="array">
                 <item name="lokiComponentException" xsi:type="array">
-                    <item name="renderer" xsi:type="const">Magento\Framework\View\Element\Message\Renderer\BlockRenderer::CODE</item>
+                    <item name="renderer" xsi:type="string">loki_exception_renderer</item>
                     <item name="data" xsi:type="array">
                         <item name="template" xsi:type="string">Loki_Base::message/exception.phtml</item>
                     </item>

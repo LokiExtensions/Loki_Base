@@ -57,6 +57,48 @@ for (const theme of THEMES) {
             });
         }
 
+        for (const html of [
+            '<span x-data x-init="window.__lokiXss = 1">Alpine</span>',
+            '<span x-data @click="window.__lokiXss = 1">Alpine</span>',
+            '<span x-data x-on:click="window.__lokiXss = 1">Alpine</span>',
+            '<a x-data :href="\'javascript:window.__lokiXss = 1\'">Alpine</a>',
+            '<span x-data="{}" x-html="\'<img src=x onerror=window.__lokiXss=1>\'">Alpine</span>',
+            '<span x-data x-init="$el.ownerDocument.defaultView.__lokiXss = 1">Alpine</span>',
+        ]) {
+            test(`should strip Alpine directives: ${html}`, async ({page}) => {
+                await page.evaluate((html) => Alpine.store('Message').addErrorMessage(html), html);
+
+                const text = page.locator('[x-data="LokiMessagesComponent"] div[data-message-type="error"] [x-safe-html]');
+                await expect(text).toContainText('Alpine');
+                await text.locator('span, a').first().click();
+                await page.waitForTimeout(500);
+
+                expect(await text.innerHTML()).not.toMatch(/x-|@|:href/);
+                expect(await page.evaluate(() => (window as any).__lokiXss)).toBeUndefined();
+            });
+        }
+
+        test('should strip style, class, id and target attributes', async ({page}) => {
+            await page.evaluate(() => Alpine.store('Message').addErrorMessage(
+                '<a href="/foo" title="Foo" target="_blank" id="BASE_URL" class="fixed inset-0" style="position:fixed">Link</a>'
+            ));
+
+            const link = page.locator('[x-data="LokiMessagesComponent"] div[data-message-type="error"] [x-safe-html] a');
+            await expect(link).toHaveAttribute('href', '/foo');
+            await expect(link).toHaveAttribute('title', 'Foo');
+            for (const attribute of ['target', 'id', 'class', 'style']) {
+                await expect(link).not.toHaveAttribute(attribute);
+            }
+        });
+
+        test('should not crash on namespaced elements', async ({page}) => {
+            await page.evaluate(() => Alpine.store('Message').addErrorMessage('<svg><constructor>Namespaced</constructor></svg>'));
+
+            const text = page.locator('[x-data="LokiMessagesComponent"] div[data-message-type="error"] [x-safe-html]');
+            await expect(text).toHaveText('Namespaced');
+            await expect(text.locator('svg')).toHaveCount(0);
+        });
+
         test('should keep a safe href', async ({page}) => {
             await page.evaluate(() => Alpine.store('Message').addErrorMessage('<a href="/customer/account">Account</a>'));
 

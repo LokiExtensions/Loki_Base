@@ -19,6 +19,7 @@
                        showInWebsite="1"
                        showInStore="0">
                     <label>Timeout</label>
+                    <validate>validate-digits validate-zero-or-greater</validate>
                     <tooltip>Whenever messages are popping up, they are automatically removed after this timeout. This is by default 5000ms (5 seconds).</tooltip>
                     <comment>In milliseconds. Set to 0 to never remove messages automatically</comment>
                 </field>

@@ -33,6 +33,21 @@ for (const theme of THEMES) {
             expect(page.url().startsWith(variables.currentUrl)).toBeTruthy();
         });
 
+        test('should sync the form key with the form_key cookie', async ({page, context}) => {
+            const formKey = await page.evaluate(() => LOKI_FORM_KEY);
+            const cookie = (await context.cookies()).find(cookie => cookie.name === 'form_key');
+            expect(cookie?.value).toBe(formKey);
+
+            await page.reload();
+            expect(await page.evaluate(() => LOKI_FORM_KEY)).toBe(formKey);
+        });
+
+        test('should ignore an invalid form_key cookie', async ({page, context, baseURL}) => {
+            await context.addCookies([{name: 'form_key', value: 'invalid', url: baseURL as string}]);
+            await page.reload();
+            expect(await page.evaluate(() => LOKI_FORM_KEY)).toMatch(/^[a-zA-Z0-9]{16}$/);
+        });
+
         test('should detect a desktop viewport', async ({page}) => {
             await page.setViewportSize({width: 1280, height: 800});
             await page.reload();

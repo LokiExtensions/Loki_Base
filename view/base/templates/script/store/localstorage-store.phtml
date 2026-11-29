@@ -105,9 +105,13 @@ $sectionConfig = $block->getSectionConfig();
                         },
                     });
 
+                    if (!response.ok) {
+                        return {};
+                    }
+
                     const newData = await response.json();
 
-                    if (typeof newData === 'object') {
+                    if (newData && typeof newData === 'object' && !Array.isArray(newData)) {
                         this.data = Object.assign(Alpine.raw(this.data), newData);
                         this.save();
                     }
@@ -153,32 +157,22 @@ $sectionConfig = $block->getSectionConfig();
         });
     });
 
-    const originalLocalStorageSetItem = localStorage.setItem;
-    localStorage.setItem = function (key, value, skipEvent) {
-        if (!skipEvent) {
-            document.dispatchEvent(new CustomEvent('localStorageUpdate', {
-                detail: {
-                    key,
-                    value
-                }
-            }));
-        }
+    if (!localStorage.setItem._lokiPatched) {
+        const originalLocalStorageSetItem = localStorage.setItem;
+        const patchedLocalStorageSetItem = function (key, value, skipEvent) {
+            originalLocalStorageSetItem.apply(this, [key, value]);
 
-        originalLocalStorageSetItem.apply(this, [key, value]);
-    };
+            if (!skipEvent && key === 'mage-cache-storage') {
+                document.dispatchEvent(new CustomEvent('localStorageUpdate', {
+                    detail: {
+                        key,
+                        value
+                    }
+                }));
+            }
+        };
 
-    function localStorageTestMerge(additionalData) {
-        if (!additionalData || Object.keys(additionalData).length === 0) {
-            return;
-        }
-
-        const json = localStorage.getItem('mage-cache-storage');
-        if (!json) {
-            return;
-        }
-
-        const data = JSON.parse(json);
-        const newData = Object.assign({}, data, additionalData);
-        localStorage.setItem('mage-cache-storage', JSON.stringify(newData));
+        patchedLocalStorageSetItem._lokiPatched = true;
+        localStorage.setItem = patchedLocalStorageSetItem;
     }
 </script>

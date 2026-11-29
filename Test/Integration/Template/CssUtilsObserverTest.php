@@ -40,7 +40,8 @@ class CssUtilsObserverTest extends TestCase
             ],
         ]);
 
-        $html = (string)$block->toHtml();
+        // Class attributes are escaped with escapeHtmlAttr(), which encodes spaces as &#x20;
+        $html = html_entity_decode((string)$block->toHtml(), ENT_QUOTES | ENT_HTML5);
 
         $this->assertStringContainsString('loki-observer-messages__message ', $html);
         $this->assertStringContainsString('loki-observer-messages__message-text ', $html);

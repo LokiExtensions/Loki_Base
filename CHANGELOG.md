@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Security
+- `x-safe-html` now uses an allowlist of attributes (`href` and `title` on links only) and inserts content via `Alpine.mutateDom()`, so Alpine directives in messages (`x-init`, `@click`, ...) are no longer executed
+- `href` values are only kept for `http:`, `https:`, `mailto:` and `tel:` URLs
+- `LOKI_FORM_KEY` is taken from the `form_key` cookie (or generated) instead of being rendered into full-page-cacheable HTML
+- Exception messages (`lokiComponentException`) are only rendered in developer mode
+- Messages with an unknown type or an invalid structure are ignored by the Message store
+- `MageCookies.set()` and `MageCookies.remove()` reject invalid cookie names
+- The `localStorageUpdate` event is only dispatched for the `mage-cache-storage` key
+
+### Fixed
+- Escape the global JS variables with `escapeJs` instead of `escapeUrl`/`escapeHtml`
+- Validate the messages timeout in the admin configuration
+- Ignore failed responses when refreshing customer sections
+
+### Removed
+- Global `localStorageTestMerge()` test helper
 
 ## [1.3.3] - 13 November 2026
 ### Fixed

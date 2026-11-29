@@ -118,13 +118,28 @@ for (const theme of THEMES) {
             expect(result).toEqual({'null': {}, 'not json': {}, '"a string"': {}});
         });
 
-        test('should dispatch a localStorageUpdate event when setting an item', async ({page}) => {
-            const detail = await page.evaluate(() => new Promise(resolve => {
+        test('should dispatch a localStorageUpdate event when setting the storage key', async ({page}) => {
+            const detail = await page.evaluate((storageKey) => new Promise(resolve => {
                 document.addEventListener('localStorageUpdate', (event: any) => resolve(event.detail), {once: true});
-                localStorage.setItem('loki_test_key', 'loki_test_value');
-            }));
+                localStorage.setItem(storageKey, '{}');
+            }), STORAGE_KEY);
 
-            expect(detail).toEqual({key: 'loki_test_key', value: 'loki_test_value'});
+            expect(detail).toEqual({key: STORAGE_KEY, value: '{}'});
+        });
+
+        test('should not dispatch a localStorageUpdate event for other keys', async ({page}) => {
+            const dispatched = await page.evaluate(() => {
+                let dispatched = false;
+                document.addEventListener('localStorageUpdate', () => dispatched = true, {once: true});
+                localStorage.setItem('loki_test_key', 'loki_test_value');
+                return dispatched || localStorage.getItem('loki_test_key') !== 'loki_test_value';
+            });
+
+            expect(dispatched).toBe(false);
+        });
+
+        test('should not expose a test helper globally', async ({page}) => {
+            expect(await page.evaluate(() => typeof (window as any).localStorageTestMerge)).toBe('undefined');
         });
 
         test('should sync the store with updates of the storage key', async ({page}) => {

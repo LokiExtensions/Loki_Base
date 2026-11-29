@@ -20,6 +20,7 @@ $fetchCookies = !(bool)$block->getSkipCookies();
     document.addEventListener('alpine:init', () => {
         Alpine.store('Message', {
             messages: [],
+            allowedTypes: ['error', 'warning', 'notice', 'success'],
             fetchLocalStorage: <?= /* @noEscape */ $fetchLocalStorage ? 'true' : 'false' ?>,
             fetchCookies: <?= /* @noEscape */ $fetchCookies ? 'true' : 'false' ?>,
             init() {
@@ -36,8 +37,9 @@ $fetchCookies = !(bool)$block->getSkipCookies();
             },
             async loadMessagesFromStore() {
                 const messageSection = await this.getStore().get('messages');
-                if (messageSection && messageSection.messages && messageSection.messages.length > 0) {
-                    this.messages = [...this.messages, ...messageSection.messages];
+                const messages = this.normalizeMessages(messageSection && messageSection.messages);
+                if (messages.length > 0) {
+                    this.messages = [...this.messages, ...messages];
                     this.reset();
                 }
             },
@@ -61,10 +63,24 @@ $fetchCookies = !(bool)$block->getSkipCookies();
                     return [];
                 }
 
-                return cookieMessages;
+                const messages = this.normalizeMessages(cookieMessages);
+                if (messages.length === 0 && cookieMessages.length > 0) {
+                    MageCookies.remove('mage-messages');
+                }
+
+                return messages;
+            },
+            normalizeMessages(messages) {
+                if (!Array.isArray(messages)) {
+                    return [];
+                }
+
+                return messages
+                    .filter(message => message && typeof message === 'object' && this.allowedTypes.includes(message.type))
+                    .map(message => ({type: message.type, text: String(message.text ?? '')}));
             },
             addMessage(type, text) {
-                this.messages.push({type, text});
+                this.messages.push(...this.normalizeMessages([{type, text}]));
             },
             removeMessage(type, text) {
                 this.messages = this.messages.filter(message => {
@@ -73,7 +89,7 @@ $fetchCookies = !(bool)$block->getSkipCookies();
             },
             async saveMessage(type, text) {
                 const messages = await this.getMessagesFromStore();
-                messages.push({type, text});
+                messages.push(...this.normalizeMessages([{type, text}]));
                 this.setMessageInStore(messages);
             },
             addErrorMessage(text) {
