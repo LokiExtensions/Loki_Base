@@ -105,5 +105,13 @@ for (const theme of THEMES) {
             const link = page.locator('[x-data="LokiMessagesComponent"] div[data-message-type="error"] [x-safe-html] a');
             await expect(link).toHaveAttribute('href', '/customer/account');
         });
+
+        test('should add a safe rel attribute to links', async ({page}) => {
+            await page.evaluate(() => Alpine.store('Message').addErrorMessage('<a href="https://example.com/" rel="opener">External</a>'));
+
+            const link = page.locator('[x-data="LokiMessagesComponent"] div[data-message-type="error"] [x-safe-html] a');
+            await expect(link).toHaveAttribute('href', 'https://example.com/');
+            await expect(link).toHaveAttribute('rel', 'noopener noreferrer nofollow');
+        });
     });
 }

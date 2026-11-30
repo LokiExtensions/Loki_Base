@@ -48,6 +48,10 @@ use Magento\Framework\View\Element\Template;
                         node.removeAttribute(attr.name)
                     }
                 })
+
+                if (node.tagName === 'A') {
+                    node.setAttribute('rel', 'noopener noreferrer nofollow')
+                }
             })
 
             return template.content
