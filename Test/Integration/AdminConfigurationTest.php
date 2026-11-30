@@ -43,15 +43,22 @@ class AdminConfigurationTest extends TestCase
         $this->assertEquals(0, $field->getAttribute('showInStore'));
     }
 
-    public function testAclResourceIsRegisteredUnderAdmin(): void
+    public function testAclResourceIsRegisteredUnderConfig(): void
     {
         $resources = ObjectManager::getInstance()->get(ProviderInterface::class)->getAclResources();
 
         $adminResource = $this->findResource($resources, 'Magento_Backend::admin');
         $this->assertIsArray($adminResource, 'ACL resource "Magento_Backend::admin" not found');
+        $this->assertNull(
+            $this->findResource($adminResource['children'] ?? [], 'Loki_Base::config', false),
+            'ACL resource "Loki_Base::config" should not be a direct child of "Magento_Backend::admin"'
+        );
 
-        $lokiResource = $this->findResource($adminResource['children'] ?? [], 'Loki_Base::config', false);
-        $this->assertIsArray($lokiResource, 'ACL resource "Loki_Base::config" not found under "Magento_Backend::admin"');
+        $configResource = $this->findResource($resources, 'Magento_Config::config');
+        $this->assertIsArray($configResource, 'ACL resource "Magento_Config::config" not found');
+
+        $lokiResource = $this->findResource($configResource['children'] ?? [], 'Loki_Base::config', false);
+        $this->assertIsArray($lokiResource, 'ACL resource "Loki_Base::config" not found under "Magento_Config::config"');
         $this->assertSame('Loki Base', $lokiResource['title']);
     }
 
