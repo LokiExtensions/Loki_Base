@@ -57,6 +57,21 @@ for (const theme of THEMES) {
             expect(result.all).toContain('s_sq');
         });
 
+        test('should ignore a cookie named __proto__', async ({page, context, baseURL}) => {
+            const value = encodeURIComponent(JSON.stringify({loki_injected: 'yes', 'mage-messages': [{type: 'error', text: 'Injected'}]}));
+            await context.addCookies([{name: '__proto__', value, url: baseURL as string}]);
+
+            const result = await page.evaluate(() => ({
+                injected: MageCookies.get('loki_injected'),
+                messages: MageCookies.get('mage-messages'),
+                all: Object.keys(MageCookies.getAll()),
+            }));
+
+            expect(result.injected).toBeUndefined();
+            expect(result.messages).toBeUndefined();
+            expect(result.all).not.toContain('__proto__');
+        });
+
         test('should keep a malformed URI-encoded cookie as raw string', async ({page, context, baseURL}) => {
             await context.addCookies([{name: 'loki_test_malformed', value: '%E0%A4%A', url: baseURL as string}]);
 

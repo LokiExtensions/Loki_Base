@@ -28,13 +28,13 @@ $cookieConfig = $block->getCookieConfig();
         secure: <?= (int)$cookieConfig->isSecure() ?>,
         sameSite: '<?= $escaper->escapeJs($cookieConfig->getSameSite()) ?>',
         getAll() {
-            const cookies = {};
+            const cookies = Object.create(null);
             document.cookie.split(';').forEach(cookie => {
                 const separatorIndex = cookie.indexOf('=');
                 if (separatorIndex < 0) return;
 
                 const name = cookie.slice(0, separatorIndex).trim();
-                if (!name) return;
+                if (!name || ['__proto__', 'constructor', 'prototype'].includes(name)) return;
 
                 let value = cookie.slice(separatorIndex + 1).trim();
 
