@@ -2,6 +2,7 @@
     "sequence": [
         "Loki_CssUtils",
         "Magento_Backend",
+        "Magento_Config",
         "Magento_Store"
     ],
     "modules": [
