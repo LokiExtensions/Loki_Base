@@ -1,0 +1,37 @@
+schema_version: "1.6.0"
+id: LOKI-BASE-2026-001
+published: "2026-12-01T00:00:00Z"
+modified: "2026-12-01T00:00:00Z"
+aliases: []
+summary: Cross-site scripting via x-safe-html messages and prototype pollution via cookie names
+details: >
+  The `x-safe-html` Alpine directive, used to render Loki messages, kept arbitrary attributes on
+  the sanitized HTML. Alpine directives such as `x-init` or `@click` inside a message were
+  therefore executed, and links kept unsafe URL protocols such as `javascript:`, allowing
+  cross-site scripting when attacker-influenced content reached a message. In addition, a cookie
+  named `__proto__` replaced the prototype of the object returned by `MageCookies.getAll()`, so
+  lookups like `MageCookies.get('mage-messages')` could return injected values. Version 1.3.4
+  only keeps `href` and `title` on links, only allows `http:`, `https:`, `mailto:` and `tel:`
+  URLs, forces `rel="noopener noreferrer nofollow"`, inserts content via `Alpine.mutateDom()`,
+  uses a prototype-less object for cookies and rejects invalid cookie names. It also takes
+  `LOKI_FORM_KEY` from the `form_key` cookie instead of full-page-cached HTML, only renders
+  exception messages in developer mode and ignores messages with an unknown type or structure.
+severity:
+  - type: CVSS_V3
+    score: "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N"
+affected:
+  - package:
+      ecosystem: Packagist
+      name: loki/magento2-base
+    ranges:
+      - type: ECOSYSTEM
+        events:
+          - introduced: "1.0.0"
+          - fixed: "1.3.4"
+references:
+  - type: PACKAGE
+    url: https://github.com/LokiExtensions/Loki_Base
+database_specific:
+  cwe_ids:
+    - CWE-79
+    - CWE-1321
