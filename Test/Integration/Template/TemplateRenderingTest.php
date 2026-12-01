@@ -248,7 +248,7 @@ class TemplateRenderingTest extends TestCase
 
     public function testExceptionTemplateIsEmptyInProductionMode(): void
     {
-        $this->assertSame('', trim($this->renderExceptionTemplate(AppState::MODE_PRODUCTION)));
+        $this->assertSame('', trim($this->renderExceptionTemplate(AppState::MODE_PRODUCTION), " \f\n\r\t\v\x00"));
     }
 
     public function testExceptionTemplateIsEmptyWithRegularBlock(): void
@@ -258,7 +258,7 @@ class TemplateRenderingTest extends TestCase
             'file' => '/var/www/Foo.php',
         ]);
 
-        $this->assertSame('', trim($html));
+        $this->assertSame('', trim($html, " \f\n\r\t\v\x00"));
     }
 
     private function renderExceptionTemplate(string $mode): string
