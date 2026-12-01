@@ -30,9 +30,9 @@ class DiConfigurationTest extends TestCase
         $this->assertInstanceOf(BlockRenderer::class, $pool->get(BlockRenderer::CODE));
     }
 
-    public function testTransferableAncestorBlockPropertiesContainCssClasses(): void
+    public function testTransferableAncestorBlockPropertiesDoNotContainCssClasses(): void
     {
         $properties = ObjectManager::getInstance()->create(TransferableAncestorBlockProperties::class);
-        $this->assertContains('css_classes', $properties->getProperties());
+        $this->assertNotContains('css_classes', $properties->getProperties());
     }
 }

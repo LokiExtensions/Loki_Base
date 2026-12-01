@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- BREAKING: `css_classes` of an ancestor block are no longer copied to child blocks rendered via `ChildRenderer`, `BlockRenderer` or `TemplateRenderer`, because CSS classes of a parent template ended up in the child template (and replaced the own `css_classes` of the child). A child block can opt in to inherit them with the `inherit_css_classes` argument (requires `loki/magento2-css-utils` with support for `inherit_css_classes`)
 
 ## [1.3.4] - 01 December 2026
 ### Security
