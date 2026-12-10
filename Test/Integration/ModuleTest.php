@@ -6,6 +6,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\Component\ComponentRegistrar;
 use Magento\Framework\Module\ModuleList;
+use Magento\Store\Model\ScopeInterface;
 use PHPUnit\Framework\TestCase;
 
 class ModuleTest extends TestCase
@@ -25,6 +26,6 @@ class ModuleTest extends TestCase
     public function testDefaultMessagesTimeout(): void
     {
         $scopeConfig = ObjectManager::getInstance()->get(ScopeConfigInterface::class);
-        $this->assertSame('5000', (string)$scopeConfig->getValue('loki_base/messages/timeout'));
+        $this->assertSame('5000', (string)$scopeConfig->getValue('loki_base/messages/timeout', ScopeInterface::SCOPE_STORE));
     }
 }
