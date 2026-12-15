@@ -84,6 +84,9 @@ class TemplateRenderingTest extends TestCase
         $this->assertStringNotContainsString('&amp;', $html);
     }
 
+    /**
+     * @dataProvider getMobileWidthData
+     */
     #[DataProvider('getMobileWidthData')]
     public function testVariablesTemplateMobileWidth(mixed $mobileWidth, int $expectedWidth): void
     {
@@ -169,6 +172,9 @@ class TemplateRenderingTest extends TestCase
         $this->assertStringContainsString('sectionLifetime: 3600,', $html);
     }
 
+    /**
+     * @dataProvider getMessageStoreSkipData
+     */
     #[DataProvider('getMessageStoreSkipData')]
     public function testMessageStoreTemplateSkipFlags(
         bool $skipLocalStorage,
@@ -213,6 +219,9 @@ class TemplateRenderingTest extends TestCase
         $this->assertStringContainsString('aria-hidden="true"', $html);
     }
 
+    /**
+     * @dataProvider getAlpineTemplateData
+     */
     #[DataProvider('getAlpineTemplateData')]
     public function testAlpineCspTemplate(?bool $defer, bool $expectedDefer): void
     {
@@ -283,6 +292,9 @@ class TemplateRenderingTest extends TestCase
         return (string)$block->toHtml();
     }
 
+    /**
+     * @dataProvider getMageOsTemplateData
+     */
     #[DataProvider('getMageOsTemplateData')]
     public function testTemplatesAreSkippedWhenMageOsModuleIsEnabled(string $template, array $data): void
     {

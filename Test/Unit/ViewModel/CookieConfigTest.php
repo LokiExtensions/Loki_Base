@@ -25,6 +25,9 @@ class CookieConfigTest extends TestCase
         $this->assertSame('/', (new CookieConfig($sessionConfig))->getPath());
     }
 
+    /**
+     * @dataProvider getDomainData
+     */
     #[DataProvider('getDomainData')]
     public function testGetDomain(?string $cookieDomain, string $expectedDomain): void
     {
@@ -44,6 +47,9 @@ class CookieConfigTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider getHttpOnlyData
+     */
     #[DataProvider('getHttpOnlyData')]
     public function testIsHttpOnly(mixed $httpOnly, int $expected): void
     {
@@ -63,6 +69,9 @@ class CookieConfigTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider getSecureData
+     */
     #[DataProvider('getSecureData')]
     public function testIsSecure(mixed $secure, int $expected): void
     {

@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 
 class LocaleCodeTest extends TestCase
 {
+    /**
+     * @dataProvider getCodeData
+     */
     #[DataProvider('getCodeData')]
     public function testGetCode(string $locale, string $expectedCode): void
     {

@@ -22,6 +22,9 @@ class LokiBaseHandleTest extends TestCase
 {
     use LayoutLoader;
 
+    /**
+     * @dataProvider getBlockData
+     */
     #[AppIsolation(true)]
     #[DataProvider('getBlockData')]
     public function testBlockExists(string $blockName, ?string $parentName): void
