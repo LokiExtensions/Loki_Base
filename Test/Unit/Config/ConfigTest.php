@@ -10,6 +10,9 @@ use PHPUnit\Framework\TestCase;
 
 class ConfigTest extends TestCase
 {
+    /**
+     * @dataProvider getMessagesTimeoutData
+     */
     #[DataProvider('getMessagesTimeoutData')]
     public function testGetMessagesTimeout(mixed $value, int $expected): void
     {

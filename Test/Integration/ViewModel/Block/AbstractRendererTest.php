@@ -147,6 +147,9 @@ class AbstractRendererTest extends TestCase
         $this->assertSame('loki-some-other-form', $renderer->callGetUniqId($block, ['uniq' => 'foo-form']));
     }
 
+    /**
+     * @dataProvider getDeveloperModeData
+     */
     #[DataProvider('getDeveloperModeData')]
     public function testIsDeveloperMode(string $mode, bool $expected): void
     {

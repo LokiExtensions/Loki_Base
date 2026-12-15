@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 
 class ModuleConfigTest extends TestCase
 {
+    /**
+     * @dataProvider getIsEnabledData
+     */
     #[DataProvider('getIsEnabledData')]
     public function testIsEnabled(string $moduleName, bool $enabled): void
     {

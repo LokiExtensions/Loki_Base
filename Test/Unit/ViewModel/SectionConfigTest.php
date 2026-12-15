@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 
 class SectionConfigTest extends TestCase
 {
+    /**
+     * @dataProvider getSectionDataLifeTimeData
+     */
     #[DataProvider('getSectionDataLifeTimeData')]
     public function testGetSectionDataLifeTime(mixed $value, int $expected): void
     {
