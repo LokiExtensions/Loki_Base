@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 17 December 2026
+### Fixed
+- Align Loki form keys with MageCookies
+- Declare the PCRE runtime dependency
+- Discover Loki Base tests on PHPUnit 9 and 10 (#5)
+- Always pass store scope to scopeConfig reads
+- Bump container template version to 1.4.0
+
 ## [1.4.0] - 01 December 2026
 ### Changed
 - BREAKING: `css_classes` of an ancestor block are no longer copied to child blocks rendered via `ChildRenderer`, `BlockRenderer` or `TemplateRenderer`, because CSS classes of a parent template ended up in the child template (and replaced the own `css_classes` of the child). A child block can opt in to inherit them with the `inherit_css_classes` argument (requires `loki/magento2-css-utils` with support for `inherit_css_classes`)
