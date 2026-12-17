@@ -158,6 +158,7 @@ class LokiBaseHandleTest extends TestCase
 
         $orderedSnippets = [
             'const MageCookies',
+            'var LOKI_FORM_KEY',
             "Alpine.store('LocalStorage'",
             "Alpine.store('Message'",
             "Alpine.directive('autoremove'",
